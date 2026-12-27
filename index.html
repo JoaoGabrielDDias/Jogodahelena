@@ -89,21 +89,24 @@ main:fullscreen{background:#0c1642;width:min(100vw,68dvh);margin:auto}body:fulls
 #home #extras button{padding:9px;background:#133789}
 #backMenu{background:#147867}#helpInstall{line-height:1.55}#home #gear{font-size:21px}
 @media(max-height:540px){#home{justify-content:start;gap:8px}#heroPick img{height:17dvh}#home button{padding:5px 9px}#home #extras button{padding:5px}}
-</style>
+</style><link rel="stylesheet" href="./islands.css">
 <main><div id=home>
 <nav><button id=install>⬇ Instalar jogo</button><button id=listen aria-label="Ouvir opções">🔊</button><button id=gear aria-label="Opções">⚙️</button></nav>
-<h2>Vamos brincar, Helena?</h2>
+<div id="greeting"><h2>Universo da Helena</h2><b>Qual ilha vamos visitar?</b></div>
 <button id=heroPick><img id=facePic alt=""><b id=heroName></b></button>
-<div id=games><button id=skyPlay><i>🪽</i>Voar</button><button id=roadPlay><i>👟</i>Correr</button><button id=tubPlay><i>🛁</i>Banho</button></div>
+<div id="isles"></div><div id=games hidden><button id=skyPlay><i>🪽</i>Voar</button><button id=roadPlay><i>👟</i>Correr</button><button id=tubPlay><i>🛁</i>Banho</button></div>
 <div id=extras><button id=mapPick></button><button id=stickers>🏆 Álbum</button></div></div>
 <dialog id=helpInstall><h2>Instalar Sonic Helena</h2><div id=how></div><button onclick="this.parentNode.close()">Voltar</button></dialog>
-<dialog id=settings><h2>Opções</h2><button id=voicePick>🎙 Voz</button><button id=audioPick>Som</button><button id=diffPick>Modo tranquilo</button><button id=wide>Tela cheia</button><br><button onclick="this.parentNode.close()">Voltar</button></dialog><canvas width=960 height=1680></canvas><header><span id=score></span><button id=voice>🎙 Voz</button><button id=album>🏆</button><button id=screen aria-label="Tela cheia">⛶</button><button id=sound aria-label="Som">🔊</button><button id=pause aria-label=Pausar>Ⅱ</button></header>
+<div id="park" hidden>
+<div class="toolbar"><button id="house" aria-label="Início">🏠</button><button id="region" aria-label="Voltar à ilha">↩</button><b id="zoneName"></b><button id="speak" aria-label="Ouvir">🔊</button></div>
+<div id="story" aria-live="polite"></div><div id="area"></div><div id="stepDots"></div>
+</div><dialog id=settings><h2>Opções</h2><button id=voicePick>🎙 Voz</button><button id=audioPick>Som</button><button id=diffPick>Modo tranquilo</button><button id=wide>Tela cheia</button><br><button onclick="this.parentNode.close()">Voltar</button></dialog><canvas width=960 height=1680></canvas><header><span id=score></span><button id=voice>🎙 Voz</button><button id=album>🏆</button><button id=screen aria-label="Tela cheia">⛶</button><button id=sound aria-label="Som">🔊</button><button id=exitRun hidden aria-label="Início">🏠</button><button id=pause aria-label=Pausar>Ⅱ</button></header>
 <section id=titleBox><h1 id=heading>SONIC</h1><b id=sub>A AVENTURA DA HELENA</b></section>
 <article id=panel><button id=backMenu>🏠 Menu</button><p id=hint>Toque no alto ou embaixo para voar!</p>
 <div id=travel><button id=fly aria-pressed=true>☁️ Voar</button><button id=runBtn aria-pressed=false>👟 Correr</button><button id=bath>🛁 Banho</button></div><div id=choices><div><button id=skin>★ Sonic clássico</button> <button id=world>🌴 Praia</button></div></div><button id=level>Tranquilo ∞</button> <button id=go>Jogar ▶</button></article>
 <footer id=controls hidden><b id=caption></b><div id=meter><div id=fill></div></div></footer>
 <div id=power hidden><div id=energy></div><b id=label></b></div>
-<div id=snack hidden><div id=card><div id=ask aria-live=polite></div><div id=tray></div><button id=repeat>🔊 Ouvir de novo</button></div></div><div hidden id=wash>
+<div id=snack hidden><div id=card><div id=ask aria-live=polite></div><div id=tray></div><button onclick="returnHome()">🏠</button> <button id=repeat>🔊 Ouvir de novo</button></div></div><div hidden id=wash>
 <div id=bar><button id=leaveBath>‹ Menu</button><button id=hearBath>🔊 Ouvir</button></div>
 <div id=guideBath aria-live=polite></div>
 <div id=touchBath></div>
@@ -118,14 +121,14 @@ g.scale(2,2);g.imageSmoothingQuality='high';let mode='intro',d=0,x=0,l=0,j=0,n=0
 function tone(f){if(!ac||muted)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a);a.connect(ac.destination);a.gain.setValueAtTime(.085,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.19);o.start();o.stop(ac.currentTime+.2)}
 function reset(){until=0;correct=solved=hits=rainbow=guard=task=0;bossDone=chest=false;portal=1.6;energy=superTime=transformCount=eaten=0;nextSnack=6;deck=[];fruit=null;$('snack').hidden=true;elapsed=boost=magnet=0;enemy=null;nextEnemy=12;shield=false;d=x=l=j=n=inv=next=0;h=3;items=[];sparks=[];populate()}
 function populate(){while(next<d+105){let i=next/28,k=[0,-1,1,0,1,-1][i%6];for(let a=0;a<4;a++)items.push({z:next+13+a*4,k});if(false)items.push({z:next+19,k:k===0?(i%2?1:-1):0,bar:true});next+=28}}
-function state(m){$('home').hidden=m!=='intro';$('travel').hidden=true;$('choices').hidden=true;$('level').hidden=true;$('album').hidden=m==='run';$('screen').hidden=m==='run'||!document.fullscreenEnabled;$('power').hidden=m!=='run';if(m!=='run')superTime=m==='pause'?superTime:0;mode=m;drag=null;if(m==='pause')silence();$('world').disabled=m==='pause';$('voice').hidden=m==='run';if(m==='win'){let stars=1+(solved>=3)+(hits===0);save.stars[lv]=Math.max(save.stars[lv],stars);if(chest&&!save.chests.includes(lv))save.chests.push(lv);save.level=Math.min(lv+1,29);persist();say(phrases[save.stars.every(Boolean)?8:6])}if(m==='end')say('Boa tentativa, Helena! Vamos de novo?');if(m==='end'||m==='win'){best=Math.max(best,n);try{localStorage.helenaBest=best}catch{}}let run=m==='run';$('controls').hidden=!run;$('pause').hidden=!run;$('panel').hidden=$('titleBox').hidden=run
+function state(m){$('exitRun').hidden=m!=='run';$('home').hidden=m!=='intro';$('travel').hidden=true;$('choices').hidden=true;$('level').hidden=true;$('album').hidden=m==='run';$('screen').hidden=m==='run'||!document.fullscreenEnabled;$('power').hidden=m!=='run';if(m!=='run')superTime=m==='pause'?superTime:0;mode=m;drag=null;if(m==='pause')silence();$('world').disabled=m==='pause';$('voice').hidden=m==='run';if(m==='win'){if(typeof window!=='undefined')window.collectGame?.(flying?0:1);let stars=1+(solved>=3)+(hits===0);save.stars[lv]=Math.max(save.stars[lv],stars);if(chest&&!save.chests.includes(lv))save.chests.push(lv);save.level=Math.min(lv+1,29);persist();say(phrases[save.stars.every(Boolean)?8:6])}if(m==='end')say('Boa tentativa, Helena! Vamos de novo?');if(m==='end'||m==='win'){best=Math.max(best,n);try{localStorage.helenaBest=best}catch{}}let run=m==='run';$('controls').hidden=!run;$('pause').hidden=!run;$('panel').hidden=$('titleBox').hidden=run
 if(m==='pause'||m==='end'||m==='win'){$('heading').textContent=m==='pause'?'Pausa':m==='win'?'Viva!':'Boa!';$('sub').textContent=n+' anéis • '+eaten+' frutas • '+transformCount+' ⚡';$('hint').textContent=m==='pause'?'Helena, desvie da faixa vermelha!':m==='win'?'Helena, você conseguiu! Tenho muito orgulho de você. Te amo! ♥ Papai':'Vamos de novo, Helena? Seu recorde é de '+best+' anéis!';$('go').textContent=m==='pause'?'CONTINUAR':'DE NOVO ↻';if(m==='win'){$('sub').textContent='★'.repeat(1+(solved>=3)+(hits===0))+' • '+solved+' desafios'+(chest?' • 🎁':'');$('go').textContent=lv<29?'Próxima ▶':'Repetir';$('hint').textContent=chest?'Baú aberto! Veja a figurinha no álbum.':'Helena, você conseguiu! Te amo, papai ♥'}}}
 $('go').onclick=()=>{try{ac??=new AudioContext();ac.resume()}catch{}if(mode==='win'&&lv<29)pick(lv+1);if(mode!=='pause')reset();let resume=mode==='pause';state('run');say(resume?'Vamos lá, Helena!':flying?'Vamos voar, Helena! Toque no céu!':'Vamos correr, Helena! Pegue os anéis!');tone(510)}
 $('pause').onclick=()=>state('pause')
 document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')state('pause')}
 
 function key(k){if(flying)k=k==='Up'?'Left':k==='Down'?'Right':k;if(mode==='run'&&['Left','Right'].includes(k))l=Math.max(-1,Math.min(1,Math.round(l)+(k==='Left'?-1:1)))}
-onkeydown=e=>{if(!$('home').hidden||$('settings').open||$('helpInstall').open)return;if(washing){if(e.key==='Escape')$('leaveBath').click();else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat&&stepBath<3)dab(places.findIndex((_,i)=>!washed.includes(i)))}return}if(['book','gallery','voices'].some(id=>$(id).open))return;if(mode==='fruit'){if(['1','2','3'].includes(e.key))bite(+e.key-1);return}if(e.repeat)return;if(e.key==='Escape'&&mode==='run')state('pause');else if(mode!=='run'&&e.key==='Enter')$('go').click();else key(e.key.replace('Arrow',''))}
+onkeydown=e=>{if(!$('park').hidden)return;if(!$('home').hidden||$('settings').open||$('helpInstall').open)return;if(washing){if(e.key==='Escape')$('leaveBath').click();else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat&&stepBath<3)dab(places.findIndex((_,i)=>!washed.includes(i)))}return}if(['book','gallery','voices'].some(id=>$(id).open))return;if(mode==='fruit'){if(['1','2','3'].includes(e.key))bite(+e.key-1);return}if(e.repeat)return;if(e.key==='Escape'&&mode==='run')state('pause');else if(mode!=='run'&&e.key==='Enter')$('go').click();else key(e.key.replace('Arrow',''))}
 let drag=null,flying=true,idle=0,guide=false
 function travel(v){flying=v;$('fly').setAttribute('aria-pressed',String(v));$('runBtn').setAttribute('aria-pressed',String(!v));$('hint').textContent=v?'Toque no alto ou embaixo para voar!':'Toque de um lado ou do outro para correr!';if(mode==='win'||mode==='end'){state('intro');$('heading').textContent='SONIC';$('sub').textContent='A AVENTURA DA HELENA';$('go').textContent='Jogar ▶'}}
 $('fly').onclick=()=>travel(true);$('runBtn').onclick=()=>travel(false)
@@ -159,7 +162,7 @@ $('world').onclick=()=>{$('pages').innerHTML='<h3>Mapa da aventura</h3><small>To
 $('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.body.requestFullscreen()}catch{$('screen').hidden=true}}
 if(!document.fullscreenEnabled)$('screen').hidden=true
 $('album').onclick=()=>{let count=save.stars.filter(Boolean).length
-$('pages').innerHTML='<h3>🏆 Conquistas da Helena</h3>'+count+'/30 fases · '+save.stars.reduce((a,b)=>a+b,0)+' estrelas<br>🎁 '+save.chests.length+' baús • '+names.length+' personagens disponíveis<p>⭐ Chegar ao final<br>⭐ Resolver 3 desafios<br>⭐ Desviar sem colisões</p>'+maps.map((m,i)=>'<div>'+m+' '+(save.stars[i*5+4]?'🏅':'☆')+'</div>').join('')+'<h3>Álbum de descobertas</h3><div class=stickers>'+save.seen.join(' ')+'</div>'+(!count?'Jogue para ganhar figurinhas!':'<div class=paper>🏅 Certificado de aventura<h2>Helena</h2>Por completar '+count+' '+(count===1?'fase':'fases')+' com coragem e curiosidade.<br>Com amor, papai ♥</div>');$('book').showModal()}
+$('pages').innerHTML='<h3>🏆 Conquistas da Helena</h3>'+Object.keys(save.games||{}).length+'/16 brincadeiras • '+count+'/30 fases · '+save.stars.reduce((a,b)=>a+b,0)+' estrelas<br>🎁 '+save.chests.length+' baús • '+names.length+' personagens disponíveis<p>⭐ Chegar ao final<br>⭐ Resolver 3 desafios<br>⭐ Desviar sem colisões</p>'+maps.map((m,i)=>'<div>'+m+' '+(save.stars[i*5+4]?'🏅':'☆')+'</div>').join('')+'<h3>Álbum de descobertas</h3><div class=stickers>'+save.seen.join(' ')+'</div>'+(!count?'Jogue para ganhar figurinhas!':'<div class=paper>🏅 Certificado de aventura<h2>Helena</h2>Por completar '+count+' '+(count===1?'fase':'fases')+' com coragem e curiosidade.<br>Com amor, papai ♥</div>');$('book').showModal()}
 const phrases=['Vamos correr, Helena! Pegue os anéis!','Filha, o monstrinho está vindo! Desvie para a esquerda!','Filha, o monstrinho está vindo! Desvie para a direita!','Muito bem, Helena!','Helena, você já chegou na metade!','Helena, você está quase chegando!','Parabéns, Helena! Você conseguiu! Papai te ama!','Boa tentativa, Helena! Vamos de novo?','Helena, minha princesa, você completou todas as fases! Papai te ama muito!']
 
 const fruits=[['🍎','maçã'],['🍌','banana'],['🍇','uva'],['🍐','pera'],['🍓','morango'],['🍉','melancia'],['🍊','laranja'],['🍍','abacaxi']]
@@ -233,7 +236,7 @@ stepBath=k;washed=[];finger=null;trail=[]
 $('guideBath').innerHTML=['Passe o sabonete','Tire a espuma','Seque com a toalha','Sonic limpinho! 🐥'][k]+'<small>'+(k===3?'Patinho no álbum da Helena ♥':'Toque ou arraste nas bolinhas')+'</small>'
 for(let i=0;i<3;i++)$('tool'+i).className=i===k?'now':i<k?'done':''
 $('toolsBath').hidden=k===3;$('againBath').hidden=k!==3
-if(k===3){if(!save.seen.includes('🐥'))save.seen.push('🐥');persist()}
+if(k===3){if(typeof window!=='undefined')window.collectGame?.(4);if(!save.seen.includes('🐥'))save.seen.push('🐥');persist()}
 say(bathLines[k])
 }
 $('bath').onclick=()=>{if(washing)return;try{ac??=new AudioContext();ac.resume()}catch{}$('home').hidden=true;washing=true;bathClock=0;$('wash').hidden=false;$('panel').hidden=$('titleBox').hidden=true;document.querySelector('header').hidden=true;newBathStep(0)}
@@ -326,7 +329,7 @@ if(rainbow>0)for(let i=0;i<7;i++){g.strokeStyle='hsl('+(i*50+t*120)+',95%,67%)';
 if(superTime>0){g.shadowColor='#ffbc00';g.shadowBlur=34;oval(0,-70,57+Math.sin(t*9)*5,80,'#ffd72d70');for(let i=0;i<12;i++)oval(60*Math.cos(i*3+t),-((i*31+t*105)%160),3,5,'#fff8af')}
 if(!kind&&mode==='fruit'&&flight>.85&&flight<1.6)g.translate(0,4*Math.sin(flight*22))
 if(sprite.naturalWidth){let height=superTime>0?172:140,w=height*sprite.naturalWidth/sprite.naturalHeight;g.shadowColor='#05173e88';g.shadowBlur=9;g.shadowOffsetY=6;g.drawImage(sprite,-w/2,-height,w,height)}}
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(washing){bathScene(dt);requestAnimationFrame(frame);return}if(mode!=='pause')t+=dt
+function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(!$('park').hidden||!$('home').hidden){requestAnimationFrame(frame);return}if(washing){bathScene(dt);requestAnimationFrame(frame);return}if(mode!=='pause')t+=dt
 if(mode==='run'){d+=dt*(boost>0?(easy?1.12:1.45):1)*(easy?7+Math.min(2,d/120):13+Math.min(9,d/42));populate();x+=(l-x)*Math.min(1,dt*24);j=Math.max(0,j-dt);inv-=dt}
 let duration=easy?75+5*(lv%5):times[stage]+(lv%5)*8
 if(mode==='run'){
@@ -436,4 +439,4 @@ $('helpInstall').showModal()}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{$('install').textContent='Como instalar'})
 }
 reset();state('intro');requestAnimationFrame(frame)
-</script></html>
+</script><script src="./islands.js"></script></html>
