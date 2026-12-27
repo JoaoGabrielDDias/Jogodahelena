@@ -89,7 +89,7 @@ main:fullscreen{background:#0c1642;width:min(100vw,68dvh);margin:auto}body:fulls
 #home #extras button{padding:9px;background:#133789}
 #backMenu{background:#147867}#helpInstall{line-height:1.55}#home #gear{font-size:21px}
 @media(max-height:540px){#home{justify-content:start;gap:8px}#heroPick img{height:17dvh}#home button{padding:5px 9px}#home #extras button{padding:5px}}
-</style><link rel="stylesheet" href="./islands.css">
+</style><link rel="stylesheet" href="./play11.css">
 <main><div id=home>
 <nav><button id=install>⬇ Instalar jogo</button><button id=listen aria-label="Ouvir opções">🔊</button><button id=gear aria-label="Opções">⚙️</button></nav>
 <div id="greeting"><h2>Universo da Helena</h2><b>Onde vamos brincar?</b></div>
@@ -440,4 +440,4 @@ $('helpInstall').showModal()}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{$('install').textContent='Como instalar'})
 }
 reset();state('intro');requestAnimationFrame(frame)
-</script><script src="./islands.js"></script></html>
+</script><script src="./play11.js"></script></html>
