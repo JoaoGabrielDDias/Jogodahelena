@@ -56,14 +56,34 @@ main:fullscreen{background:#0c1642;width:min(100vw,68dvh);margin:auto}body:fulls
 #tray .guide{background:#abffbe;outline:5px solid #45e39d}
 #choices{margin-bottom:8px}article{bottom:1.5%}#hint{font-size:13px}
 @media(max-height:610px){#travel button{padding:4px}#hint{display:none}#travel{margin-bottom:6px}}
+
+#travel button{width:30%;padding:8px 0;font-size:clamp(12px,3.6vw,16px)}
+#bath{background:#146eab!important}
+#wash{position:absolute;inset:0;z-index:6;touch-action:none;text-align:center;color:#123668}
+#bar{display:flex;justify-content:space-between;padding:3%}
+#wash button{font-size:clamp(12px,3.8vw,18px);padding:1.2dvh 14px;background:#164080;box-shadow:0 4px #092960}
+#guideBath{position:absolute;top:11%;width:92%;left:4%;border-radius:20px;background:#ffffffed;font-size:clamp(14px,2.8dvh,23px);padding:1.4dvh 0;box-shadow:0 4px #2589bd40;pointer-events:none}
+#guideBath small{display:block;font-size:.73em;margin-top:.3em}
+#toolsBath{position:absolute;bottom:3%;width:100%;display:flex;justify-content:center;gap:3%}
+#toolsBath b{background:#ffffffcf;border-radius:18px;display:block;width:27%;padding:.8dvh 0;font-size:clamp(11px,2dvh,16px);box-shadow:0 5px #2c92c1}
+#toolsBath i{display:block;font:normal min(6dvh,10vw) system-ui}
+#toolsBath .now,#wash #againBath{background:#ffe364;color:#163465;box-shadow:0 5px #f69e32}
+#toolsBath .done{background:#9affda}
+#touchBath{position:absolute;inset:23% 0 18%;touch-action:none}
+#againBath{position:absolute;bottom:5%;left:25%;width:50%}
 </style>
 <main><canvas width=960 height=1680></canvas><header><span id=score></span><button id=voice>🎙 Voz</button><button id=album>🏆</button><button id=screen aria-label="Tela cheia">⛶</button><button id=sound aria-label="Som">🔊</button><button id=pause aria-label=Pausar>Ⅱ</button></header>
 <section id=titleBox><h1 id=heading>SONIC</h1><b id=sub>A AVENTURA DA HELENA</b></section>
 <article id=panel><p id=hint>Toque no alto ou embaixo para voar!</p>
-<div id=travel><button id=fly aria-pressed=true>☁️ Voar</button><button id=runBtn aria-pressed=false>👟 Correr</button></div><div id=choices><div><button id=skin>★ Sonic clássico</button> <button id=world>🌴 Praia</button></div></div><button id=level>Tranquilo ∞</button> <button id=go>Jogar ▶</button></article>
+<div id=travel><button id=fly aria-pressed=true>☁️ Voar</button><button id=runBtn aria-pressed=false>👟 Correr</button><button id=bath>🛁 Banho</button></div><div id=choices><div><button id=skin>★ Sonic clássico</button> <button id=world>🌴 Praia</button></div></div><button id=level>Tranquilo ∞</button> <button id=go>Jogar ▶</button></article>
 <footer id=controls hidden><b id=caption></b><div id=meter><div id=fill></div></div></footer>
 <div id=power hidden><div id=energy></div><b id=label></b></div>
-<div id=snack hidden><div id=card><div id=ask aria-live=polite></div><div id=tray></div><button id=repeat>🔊 Ouvir de novo</button></div></div></main>
+<div id=snack hidden><div id=card><div id=ask aria-live=polite></div><div id=tray></div><button id=repeat>🔊 Ouvir de novo</button></div></div><div hidden id=wash>
+<div id=bar><button id=leaveBath>‹ Menu</button><button id=hearBath>🔊 Ouvir</button></div>
+<div id=guideBath aria-live=polite></div>
+<div id=touchBath></div>
+<div id=toolsBath><b id=tool0><i>🧼</i>Sabonete</b><b id=tool1><i>🚿</i>Água</b><b id=tool2><i>🟨</i>Toalha</b></div>
+<button id=againBath hidden>Brincar de novo</button></div></main>
 <dialog id=book><div id=pages></div><button onclick="this.parentNode.close()">Voltar</button></dialog><dialog id=gallery>Escolha seu personagem<div id=grid></div><button onclick="this.parentNode.close()">Voltar</button></dialog>
 <dialog id=voices><h2>Voz do papai</h2>Grave “Muito bem, Helena!” uma vez para usar esse elogio nos acertos. Para outras falas, escolha a frase. Até 8 segundos por gravação. As falas ficam neste navegador quando o armazenamento está disponível.<br><br>
 <select id=line></select><p id=msg></p><button id=rec>● Gravar</button><button id=playback>▶ Ouvir</button><button id=erase>Apagar</button><p>Importar gravação</p><input id=file type=file accept="audio/*"><p id=notice></p><button onclick="this.parentNode.close()">Voltar</button></dialog>
@@ -80,7 +100,7 @@ $('pause').onclick=()=>state('pause')
 document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')state('pause')}
 
 function key(k){if(flying)k=k==='Up'?'Left':k==='Down'?'Right':k;if(mode==='run'&&['Left','Right'].includes(k))l=Math.max(-1,Math.min(1,Math.round(l)+(k==='Left'?-1:1)))}
-onkeydown=e=>{if(['book','gallery','voices'].some(id=>$(id).open))return;if(mode==='fruit'){if(['1','2','3'].includes(e.key))bite(+e.key-1);return}if(e.repeat)return;if(e.key==='Escape'&&mode==='run')state('pause');else if(mode!=='run'&&e.key==='Enter')$('go').click();else key(e.key.replace('Arrow',''))}
+onkeydown=e=>{if(washing){if(e.key==='Escape')$('leaveBath').click();else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat&&stepBath<3)dab(places.findIndex((_,i)=>!washed.includes(i)))}return}if(['book','gallery','voices'].some(id=>$(id).open))return;if(mode==='fruit'){if(['1','2','3'].includes(e.key))bite(+e.key-1);return}if(e.repeat)return;if(e.key==='Escape'&&mode==='run')state('pause');else if(mode!=='run'&&e.key==='Enter')$('go').click();else key(e.key.replace('Arrow',''))}
 let drag=null,flying=true,idle=0,guide=false
 function travel(v){flying=v;$('fly').setAttribute('aria-pressed',String(v));$('runBtn').setAttribute('aria-pressed',String(!v));$('hint').textContent=v?'Toque no alto ou embaixo para voar!':'Toque de um lado ou do outro para correr!';if(mode==='win'||mode==='end'){state('intro');$('heading').textContent='SONIC';$('sub').textContent='A AVENTURA DA HELENA';$('go').textContent='Jogar ▶'}}
 $('fly').onclick=()=>travel(true);$('runBtn').onclick=()=>travel(false)
@@ -178,6 +198,66 @@ if(a<1&&!kind){g.save();g.textAlign='center';g.textBaseline='middle';g.font=(76-
 if(old<.86&&flight>=.86){if(!kind)eaten++;charge(10);tone(245);for(let i=0;i<16;i++)sparks.push({u:px,v:620,a:i,time:.45})}
 if(a===1){g.save();g.font='bold 31px system-ui';g.textAlign='center';g.fillStyle='#172158';g.fillText(bank[fruit][0]+' +10 ⚡',240,470-30*(flight-.86));g.restore()}
 if(flight>2.25){mode='run';fruit=null;$('snack').hidden=true;$('pause').hidden=false;$('sound').hidden=false;nextSnack=elapsed+(easy?12:18);nextEnemy=Math.max(nextEnemy,elapsed+5);until=t+.5;charge(0)}}
+
+const bathLines=['Helena, vamos dar banho no Sonic! Passe o sabonete nas bolinhas.','Agora use a água para tirar a espuma!','Vamos secar o Sonic com a toalha!','Parabéns, Helena! O Sonic está limpinho! Você ganhou um patinho!']
+phrases.push(...bathLines)
+let washing=false,stepBath=0,washed=[],finger=null,trail=[],bathClock=0
+const places=[[234,294],[191,409],[296,437],[228,557]]
+function newBathStep(k){
+stepBath=k;washed=[];finger=null;trail=[]
+$('guideBath').innerHTML=['Passe o sabonete','Tire a espuma','Seque com a toalha','Sonic limpinho! 🐥'][k]+'<small>'+(k===3?'Patinho no álbum da Helena ♥':'Toque ou arraste nas bolinhas')+'</small>'
+for(let i=0;i<3;i++)$('tool'+i).className=i===k?'now':i<k?'done':''
+$('toolsBath').hidden=k===3;$('againBath').hidden=k!==3
+if(k===3){if(!save.seen.includes('🐥'))save.seen.push('🐥');persist()}
+say(bathLines[k])
+}
+$('bath').onclick=()=>{if(washing)return;try{ac??=new AudioContext();ac.resume()}catch{}washing=true;bathClock=0;$('wash').hidden=false;$('panel').hidden=$('titleBox').hidden=true;document.querySelector('header').hidden=true;newBathStep(0)}
+$('againBath').onclick=()=>newBathStep(0)
+$('leaveBath').onclick=()=>{silence();washing=false;finger=null;$('wash').hidden=true;$('panel').hidden=$('titleBox').hidden=false;document.querySelector('header').hidden=false}
+$('hearBath').onclick=()=>{muted=false;$('sound').textContent='🔊';say(bathLines[stepBath])}
+function dab(i){
+if(stepBath===3||washed.includes(i))return
+washed.push(i);tone(550+washed.length*105)
+if(washed.length===4)newBathStep(stepBath+1)
+}
+function clean(e){
+if(stepBath===3||finger!==e.pointerId)return
+let r=c.getBoundingClientRect(),u=(e.clientX-r.left)*480/r.width,v=(e.clientY-r.top)*840/r.height
+trail.push([u,v,bathClock]);if(trail.length>15)trail.shift()
+let nearest=-1,dist=82
+places.forEach(([a,b],i)=>{let q=Math.hypot(a-u,b-v);if(q<dist&&!washed.includes(i)){dist=q;nearest=i}})
+if(nearest>=0)dab(nearest)}
+let zone=$('touchBath')
+zone.onpointerdown=e=>{if(finger!==null||stepBath===3)return;finger=e.pointerId;zone.setPointerCapture(finger);clean(e)}
+zone.onpointermove=clean
+zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>{if(e.pointerId===finger)finger=null}
+function bathScene(dt){
+bathClock+=dt;let time=bathClock
+g.save()
+let grad=g.createLinearGradient(0,0,0,840);grad.addColorStop(0,'#77dceb');grad.addColorStop(.7,'#c6faff');grad.addColorStop(1,'#30acd6');g.fillStyle=grad;g.fillRect(0,0,480,840)
+for(let i=0;i<8;i++)box(i*74,0,3,700,'#ffffff52')
+for(let i=0;i<10;i++)box(0,i*74,480,3,'#ffffff52')
+function bubble(x,y,r){oval(x,y,r,r,'#ffffff7a');g.strokeStyle='#f7ffff';g.lineWidth=2;g.stroke();oval(x-r*.35,y-r*.35,r*.23,r*.17,'white')}
+for(let i=0;i<18;i++)bubble(23+i*113%435,740-(i*97+time*24)%775,7+i%6*3)
+function icon(a,x,y,size){g.textAlign='center';g.textBaseline='middle';g.font=size+'px system-ui';g.fillStyle='#113e76';g.fillText(a,x,y)}
+oval(240,686,210,32,'#1877a94d');oval(240,563,222,75,'white');oval(240,566,206,60,'#35c7ed')
+let p=classic;if(p.naturalWidth){let h=406,w=h*p.naturalWidth/p.naturalHeight;g.drawImage(p,240-w/2,201,w,h)}
+oval(240,623,216,69,'#ebfaff');box(25,578,430,46,'#ebfaff');box(15,575,450,24,'#fff');oval(240,578,225,12,'white')
+for(let i=0;i<18;i++)bubble(30+i*25,579+5*Math.sin(time+i),12+i%4*3)
+icon('🦆',394,548+Math.sin(time*3)*5,60)
+icon(['🧼','🚿','🟨','💛'][stepBath],68,280+Math.sin(time*3)*8,60)
+places.forEach(([u,v],i)=>{
+let status=stepBath+Number(washed.includes(i))
+if(status===0){for(let j=0;j<4;j++)oval(u+Math.cos(j*2)*13,v+Math.sin(j*2)*14,14,13,'#945432')}
+if(status===1)for(let j=0;j<9;j++)bubble(u+Math.cos(j*2.4)*25,v+Math.sin(j*2.4)*23,19)
+if(status===2)icon('💧',u,v,48)
+if(status===3)icon('✨',u,v,34+6*Math.sin(time*4+i))
+if(status===stepBath&&stepBath<3){g.beginPath();g.arc(u,v,46+4*Math.sin(time*4+i),0,Math.PI*2);g.lineWidth=8;g.strokeStyle='#1168a6';g.stroke();g.lineWidth=5;g.strokeStyle='#ffec65';g.stroke()}
+})
+trail=trail.filter(a=>time-a[2]<.46)
+trail.forEach(([u,v,b],i)=>{let age=time-b;if(i===trail.length-1)icon(['🧼','🚿','🟨'][stepBath],u+24,v-32,60);else if(stepBath===1)icon('💧',u,v+age*125,20);else bubble(u,v-age*90,9)})
+if(stepBath===3)for(let i=0;i<38;i++)icon(i%2?'⭐':'🫧',i*73%480,(i*43+time*68)%840,22)
+g.restore()}
 let audio=null,recorder,clips={},timer
 $('line').innerHTML=phrases.map((p,i)=>'<option value="'+i+'">'+(i===3?'Elogio • todos os acertos':'Fala '+(i+1))+'</option>').join('')
 for(let i in phrases)try{clips[i]=localStorage['papai'+i]}catch{}
@@ -221,7 +301,7 @@ if(rainbow>0)for(let i=0;i<7;i++){g.strokeStyle='hsl('+(i*50+t*120)+',95%,67%)';
 if(superTime>0){g.shadowColor='#ffbc00';g.shadowBlur=34;oval(0,-70,57+Math.sin(t*9)*5,80,'#ffd72d70');for(let i=0;i<12;i++)oval(60*Math.cos(i*3+t),-((i*31+t*105)%160),3,5,'#fff8af')}
 if(!kind&&mode==='fruit'&&flight>.85&&flight<1.6)g.translate(0,4*Math.sin(flight*22))
 if(sprite.naturalWidth){let height=superTime>0?172:140,w=height*sprite.naturalWidth/sprite.naturalHeight;g.shadowColor='#05173e88';g.shadowBlur=9;g.shadowOffsetY=6;g.drawImage(sprite,-w/2,-height,w,height)}}
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(mode!=='pause')t+=dt
+function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(washing){bathScene(dt);requestAnimationFrame(frame);return}if(mode!=='pause')t+=dt
 if(mode==='run'){d+=dt*(boost>0?(easy?1.12:1.45):1)*(easy?7+Math.min(2,d/120):13+Math.min(9,d/42));populate();x+=(l-x)*Math.min(1,dt*24);j=Math.max(0,j-dt);inv-=dt}
 let duration=easy?75+5*(lv%5):times[stage]+(lv%5)*8
 if(mode==='run'){
