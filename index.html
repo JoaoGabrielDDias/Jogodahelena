@@ -92,9 +92,9 @@ main:fullscreen{background:#0c1642;width:min(100vw,68dvh);margin:auto}body:fulls
 </style><link rel="stylesheet" href="./islands.css">
 <main><div id=home>
 <nav><button id=install>⬇ Instalar jogo</button><button id=listen aria-label="Ouvir opções">🔊</button><button id=gear aria-label="Opções">⚙️</button></nav>
-<div id="greeting"><h2>Universo da Helena</h2><b>Qual ilha vamos visitar?</b></div>
+<div id="greeting"><h2>Universo da Helena</h2><b>Onde vamos brincar?</b></div>
 <button id=heroPick><img id=facePic alt=""><b id=heroName></b></button>
-<div id="isles"></div><div id=games hidden><button id=skyPlay><i>🪽</i>Voar</button><button id=roadPlay><i>👟</i>Correr</button><button id=tubPlay><i>🛁</i>Banho</button></div>
+<button id="housePlay">🏡 Casinha da Helena <b>➜</b></button><div id="isles"></div><div id=games hidden><button id=skyPlay><i>🪽</i>Voar</button><button id=roadPlay><i>👟</i>Correr</button><button id=tubPlay><i>🛁</i>Banho</button></div>
 <div id=extras><button id=mapPick></button><button id=stickers>🏆 Álbum</button></div></div>
 <dialog id=helpInstall><h2>Instalar Sonic Helena</h2><div id=how></div><button onclick="this.parentNode.close()">Voltar</button></dialog>
 <div id="park" hidden>
@@ -162,7 +162,7 @@ $('world').onclick=()=>{$('pages').innerHTML='<h3>Mapa da aventura</h3><small>To
 $('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.body.requestFullscreen()}catch{$('screen').hidden=true}}
 if(!document.fullscreenEnabled)$('screen').hidden=true
 $('album').onclick=()=>{let count=save.stars.filter(Boolean).length
-$('pages').innerHTML='<h3>🏆 Conquistas da Helena</h3>'+Object.keys(save.games||{}).length+'/16 brincadeiras • '+count+'/30 fases · '+save.stars.reduce((a,b)=>a+b,0)+' estrelas<br>🎁 '+save.chests.length+' baús • '+names.length+' personagens disponíveis<p>⭐ Chegar ao final<br>⭐ Resolver 3 desafios<br>⭐ Desviar sem colisões</p>'+maps.map((m,i)=>'<div>'+m+' '+(save.stars[i*5+4]?'🏅':'☆')+'</div>').join('')+'<h3>Álbum de descobertas</h3><div class=stickers>'+save.seen.join(' ')+'</div>'+(!count?'Jogue para ganhar figurinhas!':'<div class=paper>🏅 Certificado de aventura<h2>Helena</h2>Por completar '+count+' '+(count===1?'fase':'fases')+' com coragem e curiosidade.<br>Com amor, papai ♥</div>');$('book').showModal()}
+$('pages').innerHTML='<h3>🏆 Conquistas da Helena</h3>'+Object.keys(save.games||{}).length+'/26 brincadeiras • '+count+'/30 fases · '+save.stars.reduce((a,b)=>a+b,0)+' estrelas<br>🎁 '+save.chests.length+' baús • '+names.length+' personagens disponíveis<p>⭐ Chegar ao final<br>⭐ Resolver 3 desafios<br>⭐ Desviar sem colisões</p>'+maps.map((m,i)=>'<div>'+m+' '+(save.stars[i*5+4]?'🏅':'☆')+'</div>').join('')+'<h3>Álbum de descobertas</h3><div class=stickers>'+save.seen.join(' ')+'</div>'+(!count?'Jogue para ganhar figurinhas!':'<div class=paper>🏅 Certificado de aventura<h2>Helena</h2>Por completar '+count+' '+(count===1?'fase':'fases')+' com coragem e curiosidade.<br>Com amor, papai ♥</div>');$('book').showModal()}
 const phrases=['Vamos correr, Helena! Pegue os anéis!','Filha, o monstrinho está vindo! Desvie para a esquerda!','Filha, o monstrinho está vindo! Desvie para a direita!','Muito bem, Helena!','Helena, você já chegou na metade!','Helena, você está quase chegando!','Parabéns, Helena! Você conseguiu! Papai te ama!','Boa tentativa, Helena! Vamos de novo?','Helena, minha princesa, você completou todas as fases! Papai te ama muito!']
 
 const fruits=[['🍎','maçã'],['🍌','banana'],['🍇','uva'],['🍐','pera'],['🍓','morango'],['🍉','melancia'],['🍊','laranja'],['🍍','abacaxi']]
@@ -230,7 +230,7 @@ if(flight>2.25){mode='run';fruit=null;$('snack').hidden=true;$('pause').hidden=f
 const bathLines=['Helena, vamos dar banho no Sonic! Passe o sabonete nas bolinhas.','Agora use a água para tirar a espuma!','Vamos secar o Sonic com a toalha!','Parabéns, Helena! O Sonic está limpinho! Você ganhou um patinho!']
 phrases.push(...bathLines)
 let washing=false,stepBath=0,washed=[],finger=null,trail=[],bathClock=0
-const places=[[234,294],[191,409],[296,437],[228,557]]
+const places=[[234,294],[191,409],[296,437],[228,540],[300,339],[205,475]]
 function newBathStep(k){
 stepBath=k;washed=[];finger=null;trail=[]
 $('guideBath').innerHTML=['Passe o sabonete','Tire a espuma','Seque com a toalha','Sonic limpinho! 🐥'][k]+'<small>'+(k===3?'Patinho no álbum da Helena ♥':'Toque ou arraste nas bolinhas')+'</small>'
@@ -246,13 +246,13 @@ $('hearBath').onclick=()=>{muted=false;$('sound').textContent='🔊';say(bathLin
 function dab(i){
 if(stepBath===3||washed.includes(i))return
 washed.push(i);tone(550+washed.length*105)
-if(washed.length===4)newBathStep(stepBath+1)
+if(washed.length===places.length)newBathStep(stepBath+1)
 }
 function clean(e){
 if(stepBath===3||finger!==e.pointerId)return
 let r=c.getBoundingClientRect(),u=(e.clientX-r.left)*480/r.width,v=(e.clientY-r.top)*840/r.height
 trail.push([u,v,bathClock]);if(trail.length>15)trail.shift()
-let nearest=-1,dist=82
+let nearest=-1,dist=88
 places.forEach(([a,b],i)=>{let q=Math.hypot(a-u,b-v);if(q<dist&&!washed.includes(i)){dist=q;nearest=i}})
 if(nearest>=0)dab(nearest)}
 let zone=$('touchBath')
@@ -282,6 +282,7 @@ if(status===2)icon('💧',u,v,48)
 if(status===3)icon('✨',u,v,34+6*Math.sin(time*4+i))
 if(status===stepBath&&stepBath<3){g.beginPath();g.arc(u,v,46+4*Math.sin(time*4+i),0,Math.PI*2);g.lineWidth=8;g.strokeStyle='#1168a6';g.stroke();g.lineWidth=5;g.strokeStyle='#ffec65';g.stroke()}
 })
+if(stepBath===1&&trail.length){let [u,v]=trail.at(-1);for(let j=0;j<16;j++)oval(u+Math.sin(j*21)*31,v+((time*350+j*9)%108),3,8,'#33bcffcc')}
 trail=trail.filter(a=>time-a[2]<.46)
 trail.forEach(([u,v,b],i)=>{let age=time-b;if(i===trail.length-1)icon(['🧼','🚿','🟨'][stepBath],u+24,v-32,60);else if(stepBath===1)icon('💧',u,v+age*125,20);else bubble(u,v-age*90,9)})
 if(stepBath===3)for(let i=0;i<38;i++)icon(i%2?'⭐':'🫧',i*73%480,(i*43+time*68)%840,22)

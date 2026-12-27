@@ -47,3 +47,22 @@
 @keyframes pulse{to{transform:scale(.94)}}
 @media(max-height:530px){#home,#park{justify-content:space-evenly}#home nav button,#home #extras button,#park button{padding:4px 7px;font-size:13px}#greeting b{display:none}#home #heroPick img{height:5dvh;min-height:19px}#home #heroPick{padding:1px 4px}#area .pick{min-width:0}#area .palette button{min-width:24px;min-height:24px}#area{height:61dvh}#area .art{height:21dvh}}
 @media(prefers-reduced-motion:reduce){#park *{animation:none!important}}
+#home #housePlay{width:93%;background:linear-gradient(110deg,#ffec96,#ffc46a);color:#352461;border:3px solid #fff2ba;font-size:min(5vw,2.5dvh);padding:.9dvh 0;box-shadow:0 4px #943e65}
+#housePlay b{float:right;margin-right:6%}
+#isles{height:45dvh}
+#area .housePlan{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;position:relative;width:92%;height:88%;gap:5px;background:#fff5df;border:6px solid #fff5df;border-radius:18px;box-shadow:0 7px #35246a}
+#area .door{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:0;border-radius:12px;color:#192b59;box-shadow:inset 0 -12px #0001;font-size:min(4vw,2.3dvh)}
+#area .door:last-child{grid-column:1/3}
+.door i{font:normal min(8dvh,15vw) system-ui;transform:translateX(-25%)}
+#area .door img{position:absolute;right:5%;height:61%;top:6%;max-width:49%;object-fit:contain;filter:drop-shadow(1px 4px 2px #26386845)}
+#area .door b{background:#ffffffe0;border-radius:12px;padding:1% 6%;z-index:2}
+#area canvas.living{height:auto;width:min(100%,48dvh);max-height:64dvh;aspect-ratio:3/4;object-fit:contain;box-shadow:0 5px 0 #131755;border:3px solid white;box-sizing:border-box;touch-action:none}
+#area.painting{gap:1dvh}#area.painting canvas{width:min(85%,37dvh)}
+#area .dragging{position:relative;z-index:4;pointer-events:auto;opacity:.9}
+#area .board .piece img{pointer-events:none}
+#area .board{overflow:visible}
+#area .board .piece.snap{animation:bounce .45s}
+#area button.piece{touch-action:none}
+#heroPick img{animation:floatHero 3s ease-in-out infinite}
+@keyframes floatHero{50%{transform:translateY(-3px) rotate(4deg)}}
+@media(max-height:550px){#home{gap:3px}#isles{height:39dvh}#home #housePlay{font-size:13px;padding:4px}#area.painting canvas{width:30dvh}}
