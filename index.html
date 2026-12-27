@@ -38,31 +38,43 @@ dialog{color:white;background:#102761;border:2px solid #78deff;border-radius:24p
 #repeat{font-size:clamp(11px,2dvh,16px);margin-top:2dvh;padding:1dvh 18px;background:#275bc9}
 #snack.eating{background:none}#snack.eating #card{display:none}
 #score{font-size:clamp(11px,3.3vw,15px);padding:9px}
+
+#book{width:min(89vw,480px);padding:12px;background:linear-gradient(#112065,#263596);overscroll-behavior:contain}
+#book h3{margin:8px}#book small{display:block;color:#c8f6ff}#book button{background:#264ab8;box-shadow:0 3px #101642}
+#book .route{display:flex;justify-content:space-around;margin:7px 0 12px}#book .route button{width:18%;padding:7px 0;font-size:16px;margin:1px;border:2px solid #498ff3}
+#book button:disabled{opacity:.54}#book .route .selected{background:#087571;border-color:#ffeb80}#book em{display:block;color:gold;font-size:11px;font-style:normal}
+.stickers{font-size:30px;line-height:1.6;letter-spacing:4px}#book .paper{background:#fff4d9;color:#352c76;border:5px double #e9aa20;border-radius:15px;padding:10px;margin:12px}
+#voice,#album,#screen{font-size:14px;padding:9px}header{z-index:1}#snack{z-index:3}
+#tray button{min-height:10dvh}#tray i{font-size:min(8dvh,13vw)}#tray button:focus{outline:3px solid cyan}
+#ask{line-height:1.25}#ask strong{display:block;letter-spacing:3px;font-size:min(5dvh,8vw)}
+#hint{font-size:clamp(11px,1.7dvh,15px)}#world{font-size:14px}
+main:fullscreen{background:#0c1642;width:min(100vw,68dvh);margin:auto}body:fullscreen{background:#0c1642}
+@media(max-height:480px){#score{display:none}#card{top:6%}#power{top:14%}}
 </style>
-<main><canvas width=960 height=1680></canvas><header><span id=score></span><button id=voice>🎙 Papai</button><button id=sound aria-label="Som">🔊</button><button id=pause aria-label=Pausar>Ⅱ</button></header>
+<main><canvas width=960 height=1680></canvas><header><span id=score></span><button id=voice>🎙 Voz</button><button id=album>🏆</button><button id=screen aria-label="Tela cheia">⛶</button><button id=sound aria-label="Som">🔊</button><button id=pause aria-label=Pausar>Ⅱ</button></header>
 <section id=titleBox><h1 id=heading>SONIC</h1><b id=sub>A AVENTURA DA HELENA</b></section>
-<article id=panel><p id=hint>Pegue anéis e escolha frutas para virar Super Sonic!</p>
+<article id=panel><p id=hint>Arraste para desviar e toque nas respostas.</p>
 <div id=choices><div><button id=skin>★ Sonic clássico</button> <button id=world>🌴 Praia</button></div></div><button id=level>Tranquilo ∞</button> <button id=go>Jogar ▶</button></article>
 <footer id=controls hidden><b id=caption></b><div id=meter><div id=fill></div></div></footer>
 <div id=power hidden><div id=energy></div><b id=label></b></div>
 <div id=snack hidden><div id=card><div id=ask aria-live=polite></div><div id=tray></div><button id=repeat>🔊 Ouvir de novo</button></div></div></main>
-<dialog id=gallery>Escolha seu personagem<div id=grid></div><button onclick="this.parentNode.close()">Voltar</button></dialog>
+<dialog id=book><div id=pages></div><button onclick="this.parentNode.close()">Voltar</button></dialog><dialog id=gallery>Escolha seu personagem<div id=grid></div><button onclick="this.parentNode.close()">Voltar</button></dialog>
 <dialog id=voices><h2>Voz do papai</h2>Escolha a frase e grave até 8 segundos ou importe um áudio. As falas ficam neste navegador quando o armazenamento está disponível.<br><br>
 <select id=line></select><p id=msg></p><button id=rec>● Gravar</button><button id=playback>▶ Ouvir</button><button id=erase>Apagar</button><p>Importar gravação</p><input id=file type=file accept="audio/*"><p id=notice></p><button onclick="this.parentNode.close()">Voltar</button></dialog>
 <script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),$=id=>document.getElementById(id)
 g.scale(2,2);g.imageSmoothingQuality='high';let mode='intro',d=0,x=0,l=0,j=0,n=0,h=3,inv=0,items=[],sparks=[],last=0,next=0,t=0,ac
 function tone(f){if(!ac||muted)return;let o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;o.connect(a);a.connect(ac.destination);a.gain.setValueAtTime(.085,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.19);o.start();o.stop(ac.currentTime+.2)}
-function reset(){energy=superTime=transformCount=eaten=0;nextSnack=6;deck=[];fruit=null;$('snack').hidden=true;elapsed=boost=magnet=0;enemy=null;nextEnemy=12;shield=false;d=x=l=j=n=inv=next=0;h=3;items=[];sparks=[];populate()}
+function reset(){correct=solved=hits=rainbow=guard=task=0;bossDone=chest=false;portal=1.6;energy=superTime=transformCount=eaten=0;nextSnack=6;deck=[];fruit=null;$('snack').hidden=true;elapsed=boost=magnet=0;enemy=null;nextEnemy=12;shield=false;d=x=l=j=n=inv=next=0;h=3;items=[];sparks=[];populate()}
 function populate(){while(next<d+105){let i=next/28,k=[0,-1,1,0,1,-1][i%6];for(let a=0;a<4;a++)items.push({z:next+13+a*4,k});if(false)items.push({z:next+19,k:k===0?(i%2?1:-1):0,bar:true});next+=28}}
-function state(m){$('power').hidden=m!=='run';if(m!=='run')superTime=m==='pause'?superTime:0;mode=m;drag=null;if(m==='pause')silence();$('world').disabled=m==='pause';$('voice').hidden=m==='run';if(m==='win'){medals|=1<<stage;try{localStorage.helenaStars=medals}catch{}mapLabel();say(phrases[medals===63?8:6])}if(m==='end')say('Boa tentativa, Helena! Vamos de novo?');$('level').hidden=m==='pause';if(m==='end'||m==='win'){best=Math.max(best,n);try{localStorage.helenaBest=best}catch{}}let run=m==='run';$('controls').hidden=!run;$('pause').hidden=!run;$('panel').hidden=$('titleBox').hidden=run
-if(m==='pause'||m==='end'||m==='win'){$('heading').textContent=m==='pause'?'Pausa':m==='win'?'Viva!':'Boa!';$('sub').textContent=n+' anéis • '+eaten+' frutas • '+transformCount+' ⚡';$('hint').textContent=m==='pause'?'Helena, desvie da faixa vermelha!':m==='win'?'Helena, você conseguiu! Tenho muito orgulho de você. Te amo! ♥ Papai':'Vamos de novo, Helena? Seu recorde é de '+best+' anéis!';$('go').textContent=m==='pause'?'CONTINUAR':'DE NOVO ↻'}}
-$('go').onclick=()=>{try{ac??=new AudioContext();ac.resume()}catch{}if(mode!=='pause')reset();let resume=mode==='pause';state('run');say(resume?'Vamos lá, Helena!':'Vamos correr, Helena! Pegue os anéis!');tone(510)}
+function state(m){$('album').hidden=m==='run';$('screen').hidden=m==='run'||!document.fullscreenEnabled;$('power').hidden=m!=='run';if(m!=='run')superTime=m==='pause'?superTime:0;mode=m;drag=null;if(m==='pause')silence();$('world').disabled=m==='pause';$('voice').hidden=m==='run';if(m==='win'){let stars=1+(solved>=3)+(hits===0);save.stars[lv]=Math.max(save.stars[lv],stars);if(chest&&!save.chests.includes(lv))save.chests.push(lv);save.level=Math.min(lv+1,29);persist();say(phrases[save.stars.every(Boolean)?8:6])}if(m==='end')say('Boa tentativa, Helena! Vamos de novo?');$('level').hidden=m==='pause';if(m==='end'||m==='win'){best=Math.max(best,n);try{localStorage.helenaBest=best}catch{}}let run=m==='run';$('controls').hidden=!run;$('pause').hidden=!run;$('panel').hidden=$('titleBox').hidden=run
+if(m==='pause'||m==='end'||m==='win'){$('heading').textContent=m==='pause'?'Pausa':m==='win'?'Viva!':'Boa!';$('sub').textContent=n+' anéis • '+eaten+' frutas • '+transformCount+' ⚡';$('hint').textContent=m==='pause'?'Helena, desvie da faixa vermelha!':m==='win'?'Helena, você conseguiu! Tenho muito orgulho de você. Te amo! ♥ Papai':'Vamos de novo, Helena? Seu recorde é de '+best+' anéis!';$('go').textContent=m==='pause'?'CONTINUAR':'DE NOVO ↻';if(m==='win'){$('sub').textContent='★'.repeat(1+(solved>=3)+(hits===0))+' • '+solved+' desafios'+(chest?' • 🎁':'');$('go').textContent=lv<29?'Próxima ▶':'Repetir';$('hint').textContent=chest?'Baú aberto! Veja a figurinha no álbum.':'Helena, você conseguiu! Te amo, papai ♥'}}}
+$('go').onclick=()=>{try{ac??=new AudioContext();ac.resume()}catch{}if(mode==='win'&&lv<29)pick(lv+1);if(mode!=='pause')reset();let resume=mode==='pause';state('run');say(resume?'Vamos lá, Helena!':'Vamos correr, Helena! Pegue os anéis!');tone(510)}
 $('pause').onclick=()=>state('pause')
 document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')state('pause')}
 
 function key(k){if(mode==='run'&&['Left','Right'].includes(k))l=Math.max(-1,Math.min(1,Math.round(l)+(k==='Left'?-1:1)))}
-onkeydown=e=>{if(mode==='fruit'){if(['1','2','3'].includes(e.key))bite(+e.key-1);return}if(e.repeat)return;if(e.key==='Escape'&&mode==='run')state('pause');else if(mode!=='run'&&e.key==='Enter')$('go').click();else key(e.key.replace('Arrow',''))}
+onkeydown=e=>{if(['book','gallery','voices'].some(id=>$(id).open))return;if(mode==='fruit'){if(['1','2','3'].includes(e.key))bite(+e.key-1);return}if(e.repeat)return;if(e.key==='Escape'&&mode==='run')state('pause');else if(mode!=='run'&&e.key==='Enter')$('go').click();else key(e.key.replace('Arrow',''))}
 let drag=null
 c.onpointerdown=e=>{if(mode!=='run'||drag)return;drag={id:e.pointerId,px:e.clientX};c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{if(mode!=='run'||drag?.id!==e.pointerId)return
@@ -80,9 +92,20 @@ try{chosen=Number(localStorage.helenaSkin)||2;if(localStorage.helenaSkin==='0')c
 function choose(i){chosen=i;$('skin').textContent='★ '+names[i]+' ▾';try{localStorage.helenaSkin=i}catch{}}
 choose(chosen)
 $('skin').onclick=()=>{$('grid').innerHTML=sprites.map((p,i)=>'<button class="'+(chosen===i?'picked':'')+'" onclick="choose('+i+');this.closest(&quot;dialog&quot;).close()"><img src="'+p.src+'">'+names[i]+'</button>').join('');$('gallery').showModal()}
-function mapLabel(){$('world').textContent=maps[stage]+' '+times[stage]/60+' min'+(medals&(1<<stage)?' 🏅':'')}
-mapLabel()
-$('world').onclick=()=>{stage=(stage+1)%6;world=[0,3,2,4,1,5][stage];mapLabel()}
+
+let save={stars:Array(30).fill(0),seen:[],weak:{},streak:0,level:0,chests:[],step:0},lv=0,correct=0,solved=0,hits=0,bossDone=false,chest=false,rainbow=0,guard=0,portal=0,kind=0,bank=[],question='',review=[],task=0
+try{Object.assign(save,JSON.parse(localStorage.helena6||'{}'))}catch{}
+function persist(){try{localStorage.helena6=JSON.stringify(save)}catch{}}
+function unlocked(){let i=save.stars.indexOf(0);return i<0?29:i}
+function pick(i){if(i>unlocked())return;lv=i;stage=Math.floor(i/5);world=[0,3,2,4,1,5][stage];save.level=i;persist();mapLabel()}
+function mapLabel(){$('world').textContent=maps[stage]+' · '+(lv%5+1)+' ▾'}
+pick(Math.min(save.level,unlocked()))
+function selectStage(i){pick(i);$('book').close();$('go').textContent='Jogar ▶';$('hint').textContent='Fase '+(i+1)+' • '+maps[stage];$('heading').textContent='SONIC';$('sub').textContent='A AVENTURA DA HELENA';state('intro')}
+$('world').onclick=()=>{$('pages').innerHTML='<h3>Mapa da aventura</h3><small>Complete cada fase para abrir a próxima.</small>'+maps.map((m,w)=>'<b>'+m+'</b><div class=route>'+Array.from({length:5},(_,j)=>{let i=w*5+j;return '<button class="'+(lv===i?'selected':'')+'" onclick="selectStage('+i+')" '+(i>unlocked()?'disabled':'')+'>'+(i>unlocked()?'🔒':i+1)+'<em>'+('★'.repeat(save.stars[i])+'☆'.repeat(3-save.stars[i]))+'</em></button>'}).join('')+'</div>').join('');$('book').showModal()}
+$('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.body.requestFullscreen()}catch{$('screen').hidden=true}}
+if(!document.fullscreenEnabled)$('screen').hidden=true
+$('album').onclick=()=>{let count=save.stars.filter(Boolean).length
+$('pages').innerHTML='<h3>🏆 Conquistas da Helena</h3>'+count+'/30 fases · '+save.stars.reduce((a,b)=>a+b,0)+' estrelas<br>🎁 '+save.chests.length+' baús • '+names.length+' personagens disponíveis<p>⭐ Chegar ao final<br>⭐ Resolver 3 desafios<br>⭐ Desviar sem colisões</p>'+maps.map((m,i)=>'<div>'+m+' '+(save.stars[i*5+4]?'🏅':'☆')+'</div>').join('')+'<h3>Álbum de descobertas</h3><div class=stickers>'+save.seen.join(' ')+'</div>'+(!count?'Jogue para ganhar figurinhas!':'<div class=paper>🏅 Certificado de aventura<h2>Helena</h2>Por completar '+count+' '+(count===1?'fase':'fases')+' com coragem e curiosidade.<br>Com amor, papai ♥</div>');$('book').showModal()}
 const phrases=['Vamos correr, Helena! Pegue os anéis!','Filha, o monstrinho está vindo! Desvie para a esquerda!','Filha, o monstrinho está vindo! Desvie para a direita!','Muito bem, Helena!','Helena, você já chegou na metade!','Helena, você está quase chegando!','Parabéns, Helena! Você conseguiu! Papai te ama!','Boa tentativa, Helena! Vamos de novo?','Helena, minha princesa, você completou todas as fases! Papai te ama muito!']
 
 const fruits=[['🍎','maçã'],['🍌','banana'],['🍇','uva'],['🍐','pera'],['🍓','morango'],['🍉','melancia'],['🍊','laranja'],['🍍','abacaxi']]
@@ -94,35 +117,56 @@ const praise=i=>'Muito bem, Helena! '+fruits[i][1]+'!'
 const goldSpeech='Você conseguiu, Helena! Super Sonic!'
 phrases.push(goldSpeech,...fruits.map((_,i)=>promptFor(i)),...fruits.map((_,i)=>praise(i)))
 function shuffle(a){for(let i=a.length-1;i>0;i--){let k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a}
+
+const sets=[fruits,[['🔴','vermelho'],['🔵','azul'],['🟢','verde'],['🟡','amarelo'],['🟣','roxo'],['🟠','laranja']],
+Array.from({length:10},(_,i)=>[String(i+1),String(i+1)]),[['🐶','cachorro','au au'],['🐱','gato','miau'],['🐮','vaca','muuu'],['🐥','pintinho','piu piu'],['🐑','ovelha','mééé'],['🐸','sapo','coaxar']],
+[['●','círculo'],['▲','triângulo'],['■','quadrado'],['★','estrela'],['◆','losango']],
+Array.from({length:6},(_,i)=>[String(i+1),String(i+1)]),
+Array.from('HELNABCDFGIOPQRSTUVXZ').map(a=>[a,a]),[['😊','feliz'],['😢','triste'],['😮','surpreso'],['😠','bravo'],['😴','sonolento']]]
+const cheers=['Muito bem, Helena!','Você acertou, princesa!','Que legal! Vamos continuar!','Isso, Helena! Você conseguiu!']
+function randomOf(a){return a[Math.floor(Math.random()*a.length)]}
 function charge(points){
-if(superTime>0)return
-energy=Math.min(30,energy+points)
-if(energy===30&&!enemy&&mode==='run'&&t>=until){
-energy=0;superTime=12;transformCount++;inv=0;say(goldSpeech);tone(1120)
-}}
+let before=energy;energy=Math.min(100,energy+points)
+if(before<10&&energy>=10)magnet=10
+if(before<20&&energy>=20){shield=true;guard=15}
+if(before<30&&energy>=30){superTime=15;transformCount++;inv=0;if(mode==='run'&&!enemy&&t>until)say(goldSpeech);tone(1120)}
+if(before<50&&energy>=50)boost=20
+if(energy===100){energy=0;rainbow=30;if(mode==='run'&&!enemy&&t>until)say('Helena, você ganhou o poder arco-íris!')}
+}
 function askFruit(){
-if(!deck.length)deck=shuffle(fruits.map((_,i)=>i))
-fruit=deck.pop();options=shuffle([fruit,...shuffle(fruits.map((_,i)=>i).filter(i=>i!==fruit)).slice(0,2)])
+let challenge=save.step++%8;kind=challenge
+let keys=Object.keys(save.weak).filter(k=>save.weak[k]>0)
+let retry=keys.length&&task%3===2?randomOf(keys).split('-').map(Number):null
+task++;if(retry)kind=retry[0]
+bank=sets[kind];let hard=save.streak>=3
+let max=kind===2&&!hard?5:kind===5&&!hard?3:bank.length
+let pool=Array.from({length:max},(_,i)=>i)
+fruit=retry?retry[1]:kind===6&&!save.seen.includes('H')?0:randomOf(pool)
+let target=bank[fruit],word=target[1]
+options=shuffle([fruit,...shuffle(pool.filter(i=>i!==fruit)).slice(0,hard?2:1)])
+question=[promptFor(fruit),'Toque na cor '+word+'.','Onde está o número '+word+'?','Qual bichinho faz '+target[2]+'?','Encontre a forma '+word+'.','Quantas maçãs aparecem?',fruit===0?'Qual é a primeira letra de Helena?':'Encontre a letra '+word+'.','Qual rostinho está '+word+'?'][kind]
 mode='fruit';drag=null;flight=-1;wrong=0;$('pause').hidden=true;$('sound').hidden=true
 $('snack').hidden=false;$('snack').className=''
-$('ask').textContent=promptFor(fruit)
-$('tray').innerHTML=options.map((v,i)=>'<button onclick="bite('+i+')"><i>'+fruits[v][0]+'</i>'+fruits[v][1]+'</button>').join('')
-say(promptFor(fruit))}
-$('repeat').onclick=()=>{if(muted){muted=false;$('sound').textContent='🔊'}say(promptFor(fruit))}
+$('ask').innerHTML=question+(kind===5?'<strong>'+'🍎'.repeat(fruit+1)+'</strong>':'')
+$('tray').innerHTML=options.map((v,i)=>'<button aria-label="'+bank[v][1]+'" onclick="bite('+i+')"><i>'+bank[v][0]+'</i>'+([0,3,7].includes(kind)?bank[v][1]:'')+'</button>').join('')
+say(question)}
+$('repeat').onclick=()=>{if(muted){muted=false;$('sound').textContent='🔊'}say(question)}
 function bite(i){
-if(mode!=='fruit'||flight>=0)return
-let id=options[i]
-if(id!==fruit){wrong++;let line='Essa fruta é '+fruits[id][1]+'. Tente de novo!';$('ask').textContent='Procure '+articleOf(fruit)+fruits[fruit][1]+'!';say(line+' '+promptFor(fruit));if(wrong>=2)$('tray').children[options.indexOf(fruit)].style.background='#9dffb4';return}
-flight=0;origin=i;$('snack').className='eating';say(praise(fruit));tone(680)}
+if(mode!=='fruit'||flight>=0||options[i]===undefined)return
+let id=options[i],key=kind+'-'+fruit
+if(id!==fruit){wrong++;save.streak=0;save.weak[key]=2;persist();say('Você tocou em '+bank[id][1]+'. Vamos tentar de novo! '+question);if(wrong>=2)$('tray').children[options.indexOf(fruit)].style.background='#9dffb4';return}
+if(!wrong){save.streak++;correct++;if(save.weak[key])save.weak[key]--}
+solved++;if(!save.seen.includes(bank[id][0]))save.seen.push(bank[id][0]);persist()
+flight=0;origin=i;$('snack').className='eating';say(kind?randomOf(cheers)+' '+bank[id][1]+'!':praise(fruit));tone(680)}
 function snackFrame(dt){
 if(flight<0||document.hidden)return
 let old=flight;flight+=dt
-let a=Math.min(1,flight/.86),u=240+(origin-1)*137,v=286,px=240+x*134
+let a=Math.min(1,flight/.86),u=240+(origin-(options.length-1)/2)*137,v=286,px=240+x*134
 const face=superTime>0?[-9,606]:[[0,628],[-9,596],[10,582],[21,586],[0,594],[7,586]][chosen]
-if(a<1){g.save();g.textAlign='center';g.textBaseline='middle';g.font=(76-60*a)+'px sans-serif';g.fillText(fruits[fruit][0],u+(px+face[0]-u)*a,v+(face[1]-v)*a-86*Math.sin(a*Math.PI));g.restore()}
-if(old<.86&&flight>=.86){eaten++;energy=Math.min(30,energy+10);tone(245);for(let i=0;i<16;i++)sparks.push({u:px,v:620,a:i,time:.45})}
-if(a===1){g.save();g.font='bold 31px system-ui';g.textAlign='center';g.fillStyle='#172158';g.fillText(fruits[fruit][0]+' +10 ⚡',240,470-30*(flight-.86));g.restore()}
-if(flight>2.25){mode='run';fruit=null;$('snack').hidden=true;$('pause').hidden=false;$('sound').hidden=false;nextSnack=elapsed+21;nextEnemy=Math.max(nextEnemy,elapsed+5);until=t+.5;charge(0)}}
+if(a<1&&!kind){g.save();g.textAlign='center';g.textBaseline='middle';g.font=(76-60*a)+'px sans-serif';g.fillText(bank[fruit][0],u+(px+face[0]-u)*a,v+(face[1]-v)*a-86*Math.sin(a*Math.PI));g.restore()}
+if(old<.86&&flight>=.86){if(!kind)eaten++;charge(10);tone(245);for(let i=0;i<16;i++)sparks.push({u:px,v:620,a:i,time:.45})}
+if(a===1){g.save();g.font='bold 31px system-ui';g.textAlign='center';g.fillStyle='#172158';g.fillText(bank[fruit][0]+' +10 ⚡',240,470-30*(flight-.86));g.restore()}
+if(flight>2.25){mode='run';fruit=null;$('snack').hidden=true;$('pause').hidden=false;$('sound').hidden=false;nextSnack=elapsed+18;nextEnemy=Math.max(nextEnemy,elapsed+5);until=t+.5;charge(0)}}
 let audio=null,recorder,clips={},timer
 $('line').innerHTML=phrases.map((p,i)=>'<option value="'+i+'">Fala '+(i+1)+'</option>').join('')
 for(let i in phrases)try{clips[i]=localStorage['papai'+i]}catch{}
@@ -162,20 +206,21 @@ function sonic(){
 if(shield||inv>0){oval(0,-61,68,78,'#6affff60');g.strokeStyle='#bfffff';g.lineWidth=4;g.stroke()}
 g.rotate((l-x)*.23)
 let sprite=superTime>0?golden[superTime>10.8?0:1]:sprites[chosen]
+if(rainbow>0)for(let i=0;i<7;i++){g.strokeStyle='hsl('+(i*50+t*120)+',95%,67%)';g.lineWidth=4;g.beginPath();g.ellipse(0,-65,52+i*4,77+i*4,0,0,7);g.stroke()}
 if(superTime>0){g.shadowColor='#ffbc00';g.shadowBlur=34;oval(0,-70,57+Math.sin(t*9)*5,80,'#ffd72d70');for(let i=0;i<12;i++)oval(60*Math.cos(i*3+t),-((i*31+t*105)%160),3,5,'#fff8af')}
-if(mode==='fruit'&&flight>.85&&flight<1.6)g.translate(0,4*Math.sin(flight*22))
-if(sprite.naturalWidth){let height=superTime>0?166:130,w=height*sprite.naturalWidth/sprite.naturalHeight;g.shadowColor='#05173e88';g.shadowBlur=9;g.shadowOffsetY=6;g.drawImage(sprite,-w/2,-height,w,height)}}
+if(!kind&&mode==='fruit'&&flight>.85&&flight<1.6)g.translate(0,4*Math.sin(flight*22))
+if(sprite.naturalWidth){let height=superTime>0?172:140,w=height*sprite.naturalWidth/sprite.naturalHeight;g.shadowColor='#05173e88';g.shadowBlur=9;g.shadowOffsetY=6;g.drawImage(sprite,-w/2,-height,w,height)}}
 function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(mode!=='pause')t+=dt
 if(mode==='run'){d+=dt*(boost>0?1.45:1)*(easy?10+Math.min(4,d/80):13+Math.min(9,d/42));populate();x+=(l-x)*Math.min(1,dt*24);j=Math.max(0,j-dt);inv-=dt}
-let duration=times[stage]
+let duration=times[stage]+(lv%5)*8
 if(mode==='run'){
-let prev=elapsed;elapsed=Math.min(duration,elapsed+dt);boost-=dt;magnet-=dt;superTime=Math.max(0,superTime-dt);charge(0)
+let prev=elapsed;elapsed=Math.min(duration,elapsed+dt);portal-=dt;rainbow-=dt;guard-=dt;if(guard<=0)shield=false;boost-=dt;magnet-=dt;superTime=Math.max(0,superTime-dt);charge(0)
 if(!enemy&&prev<duration/2&&elapsed>=duration/2)say(phrases[4])
 if(prev<duration-16&&elapsed>=duration-16)say(phrases[5])
-if(elapsed>=nextEnemy&&superTime<=0&&t>=until&&elapsed<duration-20&&!enemy){
+if(!enemy&&((elapsed>=nextEnemy&&t>=until&&elapsed<duration-35)||(!bossDone&&elapsed>=duration-26))){
 let lane=Math.round(x),left=lane>0||lane===0&&Math.random()<.5
-enemy={lane,start:elapsed,boss:elapsed>=duration-27};say(phrases[left?1:2]);nextEnemy=Math.min(duration-26,elapsed+(easy?16:10));if(enemy.boss)nextEnemy=duration+1}
-if(elapsed>=nextSnack&&!enemy&&t>=until&&superTime<=0&&elapsed<duration-18)askFruit()
+enemy={lane,start:elapsed,boss:elapsed>=duration-27,type:Math.floor(elapsed/7)%5};if(enemy.boss)bossDone=true;say(phrases[left?1:2]);nextEnemy=Math.min(duration-26,elapsed+(easy?16:10));if(enemy.boss)nextEnemy=duration+1}
+if(elapsed>=nextSnack&&!enemy&&t>=until&&elapsed<duration-32)askFruit()
 if(elapsed>=duration)state('win')
 }
 let jump=0
@@ -208,25 +253,31 @@ if(world===2){box(-7,-60,14,60,'#3b5883');for(let h=0;h<3;h++){let y=-15-h*37;po
 oval(0,0,70,23,'#8fed69');box(-8,-110,16,110,'#ac594e');for(let a of [-1,1]){oval(a*29,-110,42,14,'#109d82');oval(a*19,-127,28,17,'#49e681')}oval(0,-103,13,12,'#ffb741')})}
 if(mode!=='intro'&&mode!=='win')for(let o of items.slice().reverse()){let z=o.z-d;if(z< -5||o.hit)continue;let s=road(z),u=240+o.k*134*s,v=310+367*s
 at(u,v,s,()=>{oval(0,0,40,7,'#49368277');if(o.bar){box(-51,-56,102,56,'#af295a');box(-51,-56,102,42,'#ff5264');for(let a of [-40,-10,20])poly('white',a,-20,a+15,-20,a+29,-50,a+14,-50)}else{g.lineWidth=10;g.strokeStyle='#ec8917';g.beginPath();g.ellipse(0,-32,17+5*Math.cos(t*5),24,0,0,7);g.stroke();g.strokeStyle='#ffe433';g.lineWidth=7;g.stroke();oval(-9,-52,6,4,'white')}})
-if(mode==='run'&&Math.abs(z)<(o.bar?1:2)&&(superTime>0||magnet>0||Math.abs(x-o.k)<.55)){o.hit=true;if(o.bar){if(jump<44&&inv<=0){if(shield)shield=false;else if(!easy)h--;inv=2;tone(130);if(!h)state('end')}}else{n++;charge(1);if(!enemy&&n===5)say('Muito bem, Helena!');if(n%(easy?20:85)===0)shield=true;tone(750+n%4*90);for(let i=0;i<14;i++)sparks.push({u,v,a:i,time:.45});if(n%45===0)magnet=4;if(n%70===0)boost=3;if(n%160===0)h=Math.min(3,h+1)}}}
+if(mode==='run'&&Math.abs(z)<(o.bar?1:2)&&(superTime>0||magnet>0||Math.abs(x-o.k)<.55)){o.hit=true;if(o.bar){if(jump<44&&inv<=0){if(shield)shield=false;else if(!easy)h--;inv=2;tone(130);if(!h)state('end')}}else{n++;charge(1);if(!enemy&&n===5)say('Muito bem, Helena!');tone(750+n%4*90);for(let i=0;i<14;i++)sparks.push({u,v,a:i,time:.45});if(n%160===0)h=Math.min(3,h+1)}}}
 if(enemy&&mode==='run'){
 let p=(elapsed-enemy.start)/(easy?5:4),k=enemy.lane,scale=.22+.78*p*p
 strip(k*134-62,k*134+62,.2,1.3,'rgba(255,20,58,'+(.33+.12*Math.sin(t*7))+')')
 at(240+134*k*scale,310+367*scale,scale*(enemy.boss?1.38:1),()=>{
-g.font='88px sans-serif';g.textAlign='center';g.fillText(enemy.boss?'👾':['🦀','🐝','👻','👹','🤖','🐲'][stage],0,-8+Math.sin(t*7)*6)
+g.font='88px sans-serif';g.textAlign='center';g.fillText(enemy.boss?['🐙','🦖','🦣','🐲','👾','🧙'][stage]:['🦀','🐝','🪨','🤖','👻'][enemy.type],(enemy.type===1?170:56)*Math.sin(p*6.28)*(1-p),-8+Math.sin(t*7)*6)
 g.fillStyle='white';g.font='bold 45px sans-serif';g.fillText('!',0,-115)})
-if(p>=1){enemy=null;if(Math.abs(x-k)<.55&&boost<=0&&inv<=0){if(shield)shield=false;else if(!easy)h--;else n=Math.max(0,n-2);inv=2;tone(135);if(!h)state('end')}else{tone(940);if(elapsed<duration-20)say(phrases[3])}}
+if(p>=1){let boss=enemy.boss;enemy=null;if(Math.abs(x-k)<.55&&rainbow<=0&&superTime<=0&&inv<=0){hits++;if(shield)shield=false;else if(!easy)h--;else n=Math.max(0,n-2);inv=2;tone(135);if(!h)state('end')}else{tone(940);if(boss){chest=true;let sticker=Array.from('🐚🐬🐳🐠🦀🌻🌼🌲🦊🦉❄⛄🐧🧊🦭💎🔥🌋🦕🐉🪐🌙🚀🌞🌎👑🏰🦄🧚💖')[lv];if(!save.seen.includes(sticker))save.seen.push(sticker);say('Você venceu o chefão, Helena! O baú é seu!')}else if(elapsed<duration-20)say(randomOf(cheers))}}
 }
 items=items.filter(o=>o.z>d-6)
 oval(240+(mode==="win"?0:x*134),(mode==="intro"||mode==="win"?545:680),45,10,'#42277388')
 if(mode!=='run'||inv<=0||Math.sin(t*26)>-.3)at(240+(mode==="win"?0:x*134),((mode==="intro"||mode==="win")?540:673)-jump+Math.sin(t*17)*3,mode==='intro'||mode==='win'?2.22:1,sonic)
 if(world===2)for(let i=0;i<80;i++)oval((i*103+12*t)%480,(i*53+55*t)%840,2,2,'white')
+
+if(mode==='run'){
+if(world===3)for(let i=0;i<45;i++)box((i*67+t*25)%480,(i*47+t*320)%840,1,14,'#d4eeff99')
+if(world!==1)box(0,0,480,320,'rgba(32,21,101,'+(.16-.16*Math.cos(6.28*elapsed/duration))+')')
+if(portal>0||elapsed>duration-4){g.save();for(let i=0;i<5;i++){g.strokeStyle='hsl('+(i*50+180)+',95%,75%)';g.lineWidth=5;g.beginPath();let radius=portal>0?60+(1.6-portal)*320:45+(elapsed-duration+4)*65;g.ellipse(240,420,radius+i*7,radius*1.6+i*7,0,0,7);g.stroke()}g.restore()}}
+if(mode==='win')for(let k=0;k<3;k++){let r=(t+k*.45)%1.5;for(let i=0;i<30;i++)oval(82+160*k+Math.cos(i*2.0944+i*.3)*r*70,250+Math.sin(i*2.3944)*r*70+r*r*16,3,3,['gold','white','#ff88dd'][k])}
 if(mode==='fruit')snackFrame(dt)
-$('energy').style.width=(superTime>0?superTime/12:energy/30)*100+'%'
-$('label').textContent=(superTime>0?'⚡ SUPER SONIC • '+Math.ceil(superTime)+' s':'⚡ Energia '+energy+'/30')+'   •   🍎 '+eaten
-if(mode==='win')for(let i=0;i<95;i++)box((i*113+t*25)%480,(i*97+t*145)%840,7,12,['#ffdb27','#fc4486','#fff','#36ffbc'][i%4])
-for(let p of sparks){p.time-=dt;let a=.45-p.time;oval(p.u+Math.cos(p.a)*a*180,p.v-40+Math.sin(p.a)*a*180,4,4,'#fff36e')}sparks=sparks.filter(p=>p.time>0)
-$('score').textContent='🟡 '+n+' • '+Math.ceil(times[stage]-elapsed)+'s  '+(easy?'♥ ∞':'♥'.repeat(h))+(shield?' 🛡️':'')+(magnet>0?' 🧲':'')+(boost>0?' ⚡':'')
+
+$('energy').style.width=energy+'%'
+let active=rainbow>0?['🌈',rainbow]:superTime>0?['⚡ Super',superTime]:boost>0?['🚀',boost]:shield?['🛡️',guard]:magnet>0?['🧲',magnet]:null
+$('label').textContent='Fase '+(lv+1)+' • ⚡ '+energy+'/100 • '+(active?active[0]+' '+Math.ceil(active[1])+'s':'🌟 '+solved)
+$('score').textContent='🟡 '+n+' • '+Math.ceil(duration-elapsed)+'s  '+(easy?'♥ ∞':'♥'.repeat(h))+(shield?' 🛡️':'')+(magnet>0?' 🧲':'')+(boost>0?' ⚡':'')
 requestAnimationFrame(frame)}
 reset();state('intro');requestAnimationFrame(frame)
 </script></html>
