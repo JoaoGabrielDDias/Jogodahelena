@@ -1,5 +1,5 @@
-const key='helena-game-v13-1',root=new URL('./',self.location.href).href
-const files=['index.html','play13.js','play13.css','manifest.webmanifest','icon-192.png','icon-512.png'].map(x=>root+x)
+const key='helena-game-v14-1',root=new URL('./',self.location.href).href
+const files=['index.html','play14.js','play14.css','manifest.webmanifest','icon-192.png','icon-512.png'].map(x=>root+x)
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('helena-game-')&&k!==key)await caches.delete(k);await self.clients.claim()})()))
 self.addEventListener('fetch',event=>{

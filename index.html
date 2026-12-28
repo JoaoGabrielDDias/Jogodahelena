@@ -89,13 +89,24 @@ main:fullscreen{background:#0c1642;width:min(100vw,68dvh);margin:auto}body:fulls
 #home #extras button{padding:9px;background:#133789}
 #backMenu{background:#147867}#helpInstall{line-height:1.55}#home #gear{font-size:21px}
 @media(max-height:540px){#home{justify-content:start;gap:8px}#heroPick img{height:17dvh}#home button{padding:5px 9px}#home #extras button{padding:5px}}
-</style><link rel="stylesheet" href="./play13.css">
+</style><link rel="stylesheet" href="./play14.css">
 <main><div id=home>
 <nav><button id=install>⬇ Instalar jogo</button><button id=listen aria-label="Ouvir opções">🔊</button><button id=gear aria-label="Opções">⚙️</button></nav>
-<div id="greeting"><h2>Universo da Helena</h2><b>Onde vamos brincar?</b></div>
-<button id=heroPick><img id=facePic alt=""><b id=heroName></b></button>
-<button id="housePlay">🏡 Casinha da Helena <b>➜</b></button><button id=learn>🐶 Aprender Brincando 🎧</button><div id="isles"></div><div id=games hidden><button id=skyPlay><i>🪽</i>Voar</button><button id=roadPlay><i>👟</i>Correr</button><button id=tubPlay><i>🛁</i>Banho</button></div>
-<div id=extras><button id=mapPick></button><button id=stickers>🏆 Álbum</button></div></div>
+<div id="greeting"><h2>Universo da Helena</h2>
+<button id=heroPick><img id=facePic alt=""><b id=heroName></b></button></div>
+<button id=driveBanner aria-label="Meu volante"><strong>Meu volante</strong><small>▶ Dirigir</small><svg viewBox="0 0 210 120" aria-hidden="true">
+<path fill="#478bcb" d="M0 120L150 42H167L210 120Z"/><path stroke="white" stroke-width="4" stroke-dasharray="11 9" d="M60 120L158 42"/>
+<g transform="rotate(-7 128 70)"><ellipse cx="126" cy="104" rx="76" ry="9" fill="#173280" opacity=".4"/>
+<path d="M65 92V70L89 59Q102 19 124 19H156Q179 19 186 61L199 74V94Z" fill="#d62947" stroke="#912558" stroke-width="4"/>
+<path fill="#a5efff" d="M99 56Q107 27 122 27H150L159 56Z"/><path fill="#228bce" d="M159 28Q172 30 179 56H166Z"/>
+<image id="pilot" x="104" y="24" width="45" height="65"/>
+<rect x="53" y="58" width="144" height="37" rx="15" fill="#ff4850"/><path fill="#ffd651" d="M86 58H101L91 94H76Z"/>
+<rect x="53" y="73" width="22" height="11" rx="5" fill="#fffbd1"/><rect x="51" y="87" width="79" height="10" rx="5" fill="#fff"/>
+<path stroke="#701938" stroke-width="5" d="M83 78Q95 86 108 78" fill="none"/>
+<g fill="#203155" stroke="#121b42" stroke-width="3"><circle cx="67" cy="97" r="13"/><circle cx="133" cy="94" r="19"/><circle cx="181" cy="92" r="16"/></g>
+<g fill="#c9edff"><circle cx="67" cy="97" r="6"/><circle cx="133" cy="94" r="10"/><circle cx="181" cy="92" r="8"/></g></g></svg></button>
+<div id=quick><button id="housePlay">🏡 Casinha</button><button id=learn>🐶 Aprender</button><button id=showIsles>🏝️ Ilhas</button></div><div id="isles" hidden></div><div id=games hidden><button id=skyPlay><i>🪽</i>Voar</button><button id=roadPlay><i>👟</i>Correr</button><button id=tubPlay><i>🛁</i>Banho</button></div>
+<div id=extras><button id=mapPick></button><button id=stickers>🏆 Álbum</button></div><div id=groups></div><div id=library></div></div>
 <dialog id=helpInstall><h2>Instalar Sonic Helena</h2><div id=how></div><button onclick="this.parentNode.close()">Voltar</button></dialog>
 <div id="park" hidden>
 <div class="toolbar"><button id="house" aria-label="Início">🏠</button><button id="region" aria-label="Voltar à ilha">↩</button><b id="zoneName"></b><button id="speak" aria-label="Ouvir">🔊</button></div>
@@ -468,4 +479,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();m
 addEventListener('pagehide',()=>{bgm?.pause();silence()})
 addEventListener('pageshow',musicSync)
 audioUI()
-</script><script src="./play13.js"></script></html>
+</script><script src="./play14.js"></script></html>
